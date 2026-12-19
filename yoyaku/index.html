@@ -317,15 +317,18 @@ async function load() {
 
 function renderList(evs) {
   if (!evs.length) return showState('いま受付中の撮影会はありません', '<p>次回のお知らせは、Instagramと公式LINEでお届けします。</p>');
-  document.title = '撮影会のご予約｜mate wo mate';
+  document.title = 'ご予約｜mate wo mate';
+  // 並び順：スタジオ撮影→ミニ撮影→撮影会（撮影会どうしは日付順のまま）
+  const ORDER = { studio: 0, mini: 1 };
+  evs = evs.slice().sort((a, b) => (a.id in ORDER ? ORDER[a.id] : 2) - (b.id in ORDER ? ORDER[b.id] : 2));
   const card = e => {
     const when = e.whenText || (e.dates.length === 1 ? dateJa(e.dates[0]) : dateJa(e.dates[0]) + '〜' + dateJa(e.dates[e.dates.length - 1]));
     const lab = e.status === 'before' ? ['受付前', true] : e.status === 'full' ? ['満席', true] : [(e.free <= 3 ? '残り' + e.free + '枠・' : '') + '予約する', false];
     return `<a class="ev" href="?e=${encodeURIComponent(e.id)}">${safeUrl(e.hero) ? `<img src="${esc(safeUrl(e.hero))}" alt="" loading="lazy">` : ''}
-      <div class="b"><h2 class="serif">${esc(e.title)}</h2><p>${esc(when)}${e.whenText ? '' : ' ' + esc(e.start) + '〜' + esc(e.end)}${e.venue ? '｜' + esc(e.venue) : ''}${e.price ? '｜' + esc(e.price) : ''}</p>
+      <div class="b"><h2 class="serif">${esc(e.title)}</h2>${e.subtitle ? `<p>${esc(e.subtitle)}</p>` : ''}<p>${esc(e.whenText ? lines(e.whenText)[0] : when)}${e.whenText ? '' : ' ' + esc(e.start) + '〜' + esc(e.end)}${e.venue ? '｜' + esc(e.venue) : ''}${e.price && lines(e.price).length === 1 ? '｜' + esc(e.price) : ''}</p>
       <span class="go${lab[1] ? ' off' : ''}">${lab[0]}</span></div></a>`;
   };
-  $('#app').innerHTML = `<div class="list-head"><h1 class="serif">撮影会のご予約</h1><p class="sub">ご希望の撮影会を選んでください</p></div>${evs.map(card).join('')}`;
+  $('#app').innerHTML = `<div class="list-head"><h1 class="serif">ご予約</h1><p class="sub">ご希望の撮影を選んでください</p></div>${evs.map(card).join('')}`;
 }
 
 // 「日時の表示」の2行目以降は小さな注記に。文中の「公式LINE」は公式LINEへのリンクにする
