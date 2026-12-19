@@ -426,7 +426,7 @@ function renderDays() {
       const ds = state.month + '-' + String(dd).padStart(2, '0');
       const d = byDate[ds];
       const cls = 'cday' + (d ? ' on' : '') + (ds === todayStr ? ' today' : '');
-      cells += d ? `<button class="${cls}" data-day="${ds}" aria-selected="${ds === state.day}" aria-label="${esc(dateJa(ds))} 予約できます">${dd}${freeOf(d) <= 1 ? '<small class="few">残り1</small>' : ''}</button>`
+      cells += d ? `<button class="${cls}" data-day="${ds}" aria-selected="${ds === state.day}" aria-label="${esc(dateJa(ds))} 予約できます">${dd}${freeOf(d) === 0 ? '<small class="few">満席</small>' : freeOf(d) === 1 ? '<small class="few">残り1</small>' : ''}</button>`
                  : `<span class="${cls}" aria-hidden="true">${dd}</span>`;
     }
     picker = `<div class="cal">
